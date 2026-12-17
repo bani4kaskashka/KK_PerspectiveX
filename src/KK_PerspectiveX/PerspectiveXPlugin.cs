@@ -18,7 +18,7 @@ namespace PerspectiveX
     {
         public const string GUID = "bucky.kk.perspectivex";
         public const string PluginName = "PerspectiveX";
-        public const string Version = "1.4.3";
+        public const string Version = "1.4.5";
 
         private ConfigEntry<KeyboardShortcut> ToggleKey { get; set; }
         private ConfigEntry<KeyboardShortcut> CyclePrevKey { get; set; }
@@ -734,6 +734,17 @@ namespace PerspectiveX
             if (vr && IsVrModPovActive())
             {
                 Logger.LogMessage("Can't enter POV: the VR mod's own POV is active, turn that off first");
+                return;
+            }
+
+            // With the VR mod running the H scene our VR support is off (see IsVrEnabled), but the
+            // hotkey would still fall through to the flat-screen path: the view would not move - VR
+            // renders through its own rig - yet the head would get hidden, which is exactly the kind
+            // of fight we are stepping aside to avoid. Refuse instead of entering a POV the player
+            // cannot see.
+            if (!vr && IsVrDisabledByKksVrMaster() && FindVrRig(false))
+            {
+                Logger.LogMessage("Can't enter POV: KKS_VR takes over in the H scene, so PerspectiveX's VR support is off there");
                 return;
             }
 

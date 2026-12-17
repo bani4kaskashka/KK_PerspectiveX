@@ -232,6 +232,13 @@ namespace PerspectiveX
         {
             if (isStudio)
                 return true;
+            return IsHSceneLoaded();
+        }
+
+        // The main game's H scene, the same name GCSuspend checks for. Also used by the VR gate in
+        // PerspectiveXVR.cs, which steps aside while the VR mod owns this scene.
+        private bool IsHSceneLoaded()
+        {
             try
             {
                 return SceneManager.GetSceneByName(HSceneName).isLoaded;

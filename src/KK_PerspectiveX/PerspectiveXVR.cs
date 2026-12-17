@@ -239,8 +239,46 @@ namespace PerspectiveX
             }
         }
 
+        // The VR mod's main-game build (kk.vr.game / kks.vr.game) ships its own H-scene PoV and
+        // head hiding. With both running, the two fight over the camera and the head renderers, so
+        // our VR support steps aside while that mod owns the scene.
+        //
+        // Scoped to the H scene on purpose: outside H that mod has no PoV at all (its PoV is only
+        // used by HSceneInput / HSceneInterp / HScenePatches), so ours is the only one there and
+        // stays available.
+        //
+        // Matched by GUID, never by name. kk.vr.game is itself called "MainGameVR" - the exact
+        // display name of the standalone KK_MainGameVR plugin (mosirnik.kk-main-game-vr), which
+        // must keep working. A name check would hit the wrong plugin.
+        private static bool? kksVrMasterInstalled;
+
+        private static bool IsKksVrMasterInstalled()
+        {
+            if (kksVrMasterInstalled.HasValue)
+                return kksVrMasterInstalled.Value;
+            bool found = false;
+            try
+            {
+                // the plugin list is fixed once loading is done, so one lookup is enough
+                found = Chainloader.PluginInfos.ContainsKey("kk.vr.game")
+                     || Chainloader.PluginInfos.ContainsKey("kks.vr.game");
+            }
+            catch (Exception)
+            {
+            }
+            kksVrMasterInstalled = found;
+            return found;
+        }
+
+        private bool IsVrDisabledByKksVrMaster()
+        {
+            return !isStudio && IsKksVrMasterInstalled() && IsHSceneLoaded();
+        }
+
         private bool IsVrEnabled()
         {
+            if (IsVrDisabledByKksVrMaster())
+                return false;
             return isStudio ? VrSupportStudio.Value : VrSupportMain.Value;
         }
 
@@ -783,6 +821,12 @@ namespace PerspectiveX
             if (IsVrModPovActive())
             {
                 Logger.LogMessage("The VR mod's own POV took over the headset, PerspectiveX POV turned off");
+                return false;
+            }
+            // POV entered outside H, then the H scene loaded with the VR mod in charge
+            if (IsVrDisabledByKksVrMaster())
+            {
+                Logger.LogMessage("The VR mod takes over in the H scene, PerspectiveX POV turned off");
                 return false;
             }
             return !vrLeftHead;
