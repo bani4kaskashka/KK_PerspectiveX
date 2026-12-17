@@ -6,9 +6,9 @@
     <RootNamespace>PerspectiveX</RootNamespace>
     <!-- This Version is what the file properties show (AssemblyVersion / FileVersion / InformationalVersion).
               The public const string Version in PerspectiveXPlugin is only used for in-game logging, so change both together. -->
-    <Version>1.4.4</Version>
+    <Version>1.4.5</Version>
     <!-- Without a fixed InformationalVersion the SDK appends SourceRevisionId, which shows up as "1.4.3X" in the file properties -->
-    <InformationalVersion>1.4.4</InformationalVersion>
+    <InformationalVersion>1.4.5</InformationalVersion>
     <LangVersion>9</LangVersion>
     <DebugType>none</DebugType>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
